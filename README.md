@@ -1,2 +1,136 @@
-# nyilaszaro-card
-Ablakok és ajtók nyitásérzékelői egy Home Assistant-kártyán, az SBDW-103C döntött állapotával
+<img src="images/icon.png" alt="Nyílászáró kártya ikon" width="96">
+
+# Nyílászáró kártya
+
+Home Assistant-kártya, amely az összes ablak és ajtó nyitásérzékelőjét egy listában mutatja, az aktuális állapottal. A Shelly BLU DoorWindow ZB (SBDW-103C) érzékelőknél az is látszik, hogy a nyitott ablak döntött vagy nyitott.
+
+*Every window and door contact sensor in one Home Assistant card. [English summary](#english) below.*
+
+![A kártya világos és sötét témában](images/preview.png)
+
+## Mit tud
+
+- Magától megtalálja az ablak-, ajtó-, garázskapu- és egyéb nyitásérzékelőket, nem kell egyenként felvenni őket.
+- Minden sorban az állapothoz illő ikon és szöveg látszik: zárva, nyitva, nem elérhető.
+- Az SBDW-103C érzékelőknél: **Nyitva (döntött)** vagy **Nyitva (nyitott)**, külön ikonnal.
+- Elöl vannak a nyitottak, azon belül betűrendben.
+- Minden sorban látszik az utolsó változás időpontja.
+- A fejlécben látszik, hány nyílászáró van nyitva.
+- Koppintásra megnyílik az érzékelő részletes nézete.
+- A Home Assistant aktív témájának színeit követi, világos és sötét módban is.
+- Magyarul és angolul is használható, az alapértelmezett a magyar.
+
+A képek mintaadatokkal készültek.
+
+<!-- ha-marketplace:exclude-start -->
+## Telepítés
+
+### Home Assistant 2026.11 vagy újabb (Marketplace)
+
+A HACS a 2026.11-es verziótól Marketplace néven a Home Assistant része.
+
+[![Megnyitás a Home Assistantban](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=LouiS22&repository=nyilaszaro-card&category=plugin)
+
+Vagy kézzel:
+
+1. **Beállítások → Marketplace → Hozzáadás hivatkozásból**.
+2. Hivatkozás: `https://github.com/LouiS22/nyilaszaro-card`. Ha a típust is kéri, válaszd az **Irányítópult** lehetőséget.
+3. Nyisd meg a **Nyílászáró kártya** oldalát, és telepítsd.
+4. Frissítsd a böngészőt, és add hozzá a kártyát egy irányítópulthoz.
+
+### Home Assistant 2026.2–2026.10 (HACS)
+
+1. HACS → jobb felső ⋮ → **Custom repositories**.
+2. Repository: `https://github.com/LouiS22/nyilaszaro-card`, Type: **Dashboard** → **Add**.
+3. Keresd meg a **Nyílászáró kártya** kártyát, majd **Download**.
+4. Frissítsd a böngészőt, és add hozzá a kártyát egy irányítópulthoz.
+
+### Kézi telepítés
+
+Másold a `dist/nyilaszaro-card.js` fájlt a `/config/www/` mappába, és vedd fel erőforrásként: `/local/nyilaszaro-card.js`, JavaScript-modul.
+<!-- ha-marketplace:exclude-end -->
+
+## Beállítás
+
+A kártya beállítás nélkül is működik. Minden beállítás elérhető a vizuális szerkesztőben is.
+
+<img src="images/editor.png" alt="A kártya vizuális szerkesztője" width="640">
+
+Vagy YAML-ban:
+
+```yaml
+type: custom:nyilaszaro-card
+```
+
+| Kulcs | Alapérték | Leírás |
+|---|---|---|
+| `title` | Ablakok és ajtók | A kártya címe; `title: ""` esetén nincs cím |
+| `language` | `hu` | A kártya nyelve: `hu` (magyar) vagy `en` (angol) |
+| `sort` | `state` | Sorrend: `state` (nyitottak elöl, azon belül betűrendben) vagy `name` (betűrendben) |
+| `show_last_changed` | `true` | Az utolsó változás időpontja az állapot alatt |
+| `show_area` | `false` | A helyiség megjelenítése a név alatt |
+| `device_classes` | mind | Megjelenített típusok: `window`, `door`, `garage_door`, `opening` |
+| `include` | – | További érzékelők, amelyeknek nincs beállítva a típusa |
+| `exclude` | – | Kihagyott érzékelők, például a hűtőajtó |
+
+A rejtett entitások és az érzékelőkből készített csoportok nem kerülnek a listába.
+
+## SBDW-103C: döntött vagy nyitott
+
+A kártya a Zigbee2MQTT által küldött `handle_position` értéket olvassa, az MQTT-integráción keresztül. Ehhez nem kell semmit beállítani, csak ennyi szükséges:
+
+- a Zigbee2MQTT Home Assistant-integrációja be van kapcsolva,
+- az eszköz **Handle position** érzékelője nincs letiltva a Home Assistantban.
+
+Ha a sorban csak **Nyitva** látszik, a `handle_position` érték hiányzik, vagy még nem érkezett meg.
+
+## Utolsó változás
+
+- Az időpont azt mutatja, mikor nyitották vagy zárták utoljára az ablakot vagy ajtót. Az SBDW-103C-nél a döntött és a nyitott állás közötti váltás is változásnak számít.
+- A Home Assistant és a Zigbee2MQTT újraindítása nem írja felül: a kártya az elmúlt 10 nap előzményeiből keresi meg a valódi változást.
+- A **legkésőbb dec. 20.** azt jelenti, hogy az előzményekben nincs változás, tehát az állapot legalább azóta tart.
+- Ha az érzékelő előzményeit nem rögzíted (recorder), a Home Assistant saját időpontja látszik, amely újraindításkor átállítódik.
+
+## Nevek és ikonok
+
+- **Név:** a kártya az eszköz nevét mutatja. Ha mást szeretnél, nevezd át az eszközt a Home Assistantban.
+- **Ablak vagy ajtó:** a Zigbee2MQTT minden nyitásérzékelőt ajtónak jelöl, ezért a kártya a nevet is figyeli: a „Konyhaablak” ablakikont kap. Ha a névből nem derül ki, állítsd át az entitás beállításaiban a **Megjelenítés mint** mezőt ablakra.
+
+## Színek
+
+| Témaváltozó | Mit színez |
+|---|---|
+| `success-color` | Zárva |
+| `warning-color` | Nyitva (döntött) |
+| `error-color` | Nyitva |
+| `secondary-text-color` | Nem elérhető |
+
+Az ikonok ezekből a színekből, a `primary-text-color` színnel keverve készülnek, hogy világos és sötét témában is jól látsszanak.
+
+## English
+
+Lists every window, door, garage door and other opening sensor with its current state and a matching icon. Shelly BLU DoorWindow ZB (SBDW-103C) sensors connected through Zigbee2MQTT also show whether an open window is tilted or fully open, read from the `handle_position` MQTT sensor. Open ones are listed first, and every row shows when the sensor last changed. The card is in Hungarian by default; set `language: en` for English.
+
+<!-- ha-marketplace:exclude-start -->
+Install:
+
+- **Home Assistant 2026.11 or newer:** **Settings → Marketplace → Add from link**, enter `https://github.com/LouiS22/nyilaszaro-card`, then install it.
+- **2026.2–2026.10:** HACS → ⋮ → **Custom repositories** → the same address, type **Dashboard** → **Download**.
+<!-- ha-marketplace:exclude-end -->
+
+Add this to a dashboard:
+
+```yaml
+type: custom:nyilaszaro-card
+language: en
+```
+
+Options: `title`, `sort` (`state`: open first, or `name`), `show_last_changed`, `show_area`, `device_classes` (`window`, `door`, `garage_door`, `opening`), `include` and `exclude` (lists of entities).
+
+## Változások
+
+Lásd: [CHANGELOG.md](CHANGELOG.md).
+
+## Licenc
+
+[MIT](LICENSE)

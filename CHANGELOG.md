@@ -1,0 +1,28 @@
+# Kiadási jegyzék
+
+## 0.2.0 – 2026-12-30
+
+### Új
+
+- Minden sorban látszik az utolsó változás időpontja. A Home Assistant vagy a Zigbee2MQTT újraindítása nem számít változásnak. Kikapcsolható az **Utolsó változás megjelenítése** beállítással.
+
+### Változott
+
+- Alapértelmezetten a nyitottak vannak elöl, azon belül betűrendben. A korábbi, tisztán betűrendes lista a `sort: name` beállítással kapható vissza.
+
+### In English
+
+- Every row shows when the sensor last changed; restarts of Home Assistant or Zigbee2MQTT are not counted. Turn it off with `show_last_changed: false`. Open windows and doors are now listed first by default, then alphabetically; use `sort: name` for the previous order.
+
+## 0.1.0 – 2026-12-30
+
+### Új
+
+- Az összes ablak- és ajtónyitás-érzékelő egy listában, állapottal és az állapothoz illő ikonnal.
+- A Shelly BLU DoorWindow ZB (SBDW-103C) érzékelőknél a nyitott állapot mellett látszik, hogy az ablak döntött vagy nyitott.
+- Vizuális szerkesztő magyarul és angolul.
+- Home Assistant 2026.12.4-en és 2026.2.3-on tesztelve, szimulált érzékelőkkel.
+
+### In English
+
+- First release: every window and door contact sensor in one list, with its state and a matching icon. Shelly BLU DoorWindow ZB (SBDW-103C) sensors also show whether an open window is tilted or fully open. Visual editor in Hungarian and English. Tested on Home Assistant 2026.12.4 and 2026.2.3 with simulated sensors.
