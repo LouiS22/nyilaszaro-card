@@ -1,5 +1,15 @@
 # Kiadási jegyzék
 
+## 0.3.3 – 2026-12-31
+
+### Új
+
+- Választható, hogy az utolsó változás időpontja jobbra, az állapot alatt, vagy balra, a név alatt jelenjen meg (`last_changed_align`).
+
+### In English
+
+- The time of the last change can be shown on the right, below the state, or on the left, below the name (`last_changed_align`).
+
 ## 0.3.2 – 2026-12-31
 
 ### Új

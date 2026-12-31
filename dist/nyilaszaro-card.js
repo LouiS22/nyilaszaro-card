@@ -4,7 +4,7 @@
  *
  * License: MIT
  */
-export const VERSION = "0.3.2";
+export const VERSION = "0.3.3";
 
 const CARD_TYPE = "nyilaszaro-card";
 const DEFAULT_LANGUAGE = "hu";
@@ -41,6 +41,7 @@ const TEXTS = {
       show_title: "Cím megjelenítése",
       show_summary: "Összesítés megjelenítése",
       show_last_changed: "Utolsó változás megjelenítése",
+      last_changed_align: "Utolsó változás igazítása",
       show_area: "Helyiség megjelenítése",
       device_classes: "Megjelenített érzékelőtípusok",
       include: "További érzékelők",
@@ -51,6 +52,7 @@ const TEXTS = {
       title: "Üresen hagyva az alapértelmezett cím látszik.",
       language: "Alapértelmezett: magyar.",
       sort: "Alapértelmezett: nyitottak elöl.",
+      last_changed_align: "Alapértelmezett: jobbra.",
       device_classes: "Ha egyik sincs bejelölve, mindegyik típus látszik.",
       include: "Olyan nyitásérzékelők, amelyeknek nincs beállítva a típusa.",
       exclude: "Ezek nem jelennek meg a listában, például a hűtőajtó.",
@@ -62,6 +64,8 @@ const TEXTS = {
       en: "English",
       name: "Név szerint",
       state: "Nyitottak elöl",
+      right: "Jobbra, az állapot alatt",
+      left: "Balra, a név alatt",
       window: "Ablak",
       door: "Ajtó",
       garage_door: "Garázskapu",
@@ -95,6 +99,7 @@ const TEXTS = {
       show_title: "Show title",
       show_summary: "Show summary",
       show_last_changed: "Show last change",
+      last_changed_align: "Last change alignment",
       show_area: "Show area",
       device_classes: "Sensor types to show",
       include: "Additional sensors",
@@ -105,6 +110,7 @@ const TEXTS = {
       title: "Leave empty for the default title.",
       language: "Default: Hungarian.",
       sort: "Default: open first.",
+      last_changed_align: "Default: right.",
       device_classes: "If none is ticked, all types are shown.",
       include: "Contact sensors that have no type set.",
       exclude: "These are left out of the list, for example a fridge door.",
@@ -116,6 +122,8 @@ const TEXTS = {
       en: "English",
       name: "By name",
       state: "Open first",
+      right: "Right, below the state",
+      left: "Left, below the name",
       window: "Window",
       door: "Door",
       garage_door: "Garage door",
@@ -132,6 +140,7 @@ const textsFor = (language) => TEXTS[language] ?? TEXTS[DEFAULT_LANGUAGE];
 
 const DEVICE_CLASSES = ["window", "door", "garage_door", "opening"];
 const SORTS = ["state", "name"];
+const ALIGNS = ["right", "left"];
 
 const DEFAULTS = {
   language: DEFAULT_LANGUAGE,
@@ -139,6 +148,7 @@ const DEFAULTS = {
   show_title: true,
   show_summary: true,
   show_last_changed: true,
+  last_changed_align: "right",
   show_area: false,
   device_classes: DEVICE_CLASSES,
   include: [],
@@ -160,6 +170,7 @@ export function normalizeConfig(config) {
   };
   check("language", result.language, Object.keys(TEXTS));
   check("sort", result.sort, SORTS);
+  check("last_changed_align", result.last_changed_align, ALIGNS);
   for (const name of ["device_classes", "include", "exclude", "entity_icons"]) {
     if (typeof result[name] === "string") result[name] = [result[name]];
     if (!Array.isArray(result[name])) throw new Error(texts.err_list(name));
@@ -498,14 +509,15 @@ const STYLE = `
   .body { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; }
   .text { flex: 1; min-width: 0; }
   .name { display: block; font-weight: var(--ha-font-weight-medium, 500); overflow-wrap: anywhere; }
-  .area { display: block; color: var(--secondary-text-color); }
-  .area, .changed {
+  .meta { display: block; color: var(--secondary-text-color); }
+  .area:not(:last-child)::after { content: " · "; }
+  .meta, .state .changed {
     font-size: var(--ha-font-size-s, 12px);
     font-weight: var(--ha-font-weight-normal, 400);
     line-height: var(--ha-line-height-condensed, 1.2);
   }
   .state { flex: none; max-width: 50%; text-align: end; color: var(--secondary-text-color); }
-  .status, .changed { display: block; }
+  .status, .state .changed { display: block; }
   .open .status, .tilted .status, .fully_open .status {
     color: var(--primary-text-color);
     font-weight: var(--ha-font-weight-medium, 500);
@@ -540,6 +552,11 @@ function formSchema(texts) {
       name: "show_last_changed",
       default: DEFAULTS.show_last_changed,
       selector: { boolean: {} },
+    },
+    {
+      name: "last_changed_align",
+      default: DEFAULTS.last_changed_align,
+      selector: select(ALIGNS),
     },
     { name: "show_area", default: DEFAULTS.show_area, selector: { boolean: {} } },
     {
@@ -731,7 +748,7 @@ class NyilaszaroCard extends HTMLElement {
       <button type="button">
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"></svg></span>
         <span class="body">
-          <span class="text"><span class="name"></span><span class="area"></span></span>
+          <span class="text"><span class="name"></span><span class="meta"><span class="area"></span></span></span>
           <span class="state"><span class="status"></span><span class="changed"></span></span>
         </span>
       </button>`;
@@ -743,7 +760,9 @@ class NyilaszaroCard extends HTMLElement {
       icon: find(".icon"),
       svg: find("svg"),
       name: find(".name"),
+      meta: find(".meta"),
       area: find(".area"),
+      state: find(".state"),
       status: find(".status"),
       changed: find(".changed"),
     };
@@ -769,6 +788,10 @@ class NyilaszaroCard extends HTMLElement {
     // Amíg az időpont nem ismert, a helye üresen marad, hogy a sor ne ugorjon
     item.changed.textContent = changed || "\u00a0";
     item.changed.hidden = !this._config.show_last_changed || status === "missing";
+    // Balra igazítva a név alá kerül, a helyiség mellé
+    const left = this._config.last_changed_align === "left" && !item.changed.hidden;
+    const place = left ? item.meta : item.state;
+    if (item.changed.parentNode !== place) place.append(item.changed);
     return item;
   }
 

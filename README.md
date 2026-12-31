@@ -14,10 +14,11 @@ Home Assistant-kártya, amely az összes ablak és ajtó nyitásérzékelőjét 
 - Minden sorban az állapothoz illő ikon és szöveg látszik: zárva, nyitva, nem elérhető.
 - Az SBDW-103C érzékelőknél: **Nyitva (döntött)** vagy **Nyitva (nyitott)**, külön ikonnal.
 - Elöl vannak a nyitottak, azon belül betűrendben.
-- Minden sorban látszik az utolsó változás időpontja.
-- A fejlécben látszik, hány nyílászáró van nyitva.
+- Minden sorban látszik az utolsó változás időpontja, jobbra vagy balra igazítva.
+- A fejlécben látszik, hány nyílászáró van nyitva; a cím és az összesítés külön-külön elrejthető.
+- Érzékelőnként választható, hogy a kártya vagy az entitás saját ikonja látszódjon.
 - Koppintásra megnyílik az érzékelő részletes nézete.
-- A Home Assistant aktív témájának színeit követi, világos és sötét módban is.
+- A Home Assistant aktív témájának színeit és betűméretét követi, világos és sötét módban is.
 - Magyarul és angolul is használható, az alapértelmezett a magyar.
 
 A képek mintaadatokkal készültek.
@@ -48,28 +49,35 @@ Vagy kézzel:
 ### Kézi telepítés
 
 Másold a `dist/nyilaszaro-card.js` fájlt a `/config/www/` mappába, és vedd fel erőforrásként: `/local/nyilaszaro-card.js`, JavaScript-modul.
+
+Frissítéskor cseréld le a fájlt, és írd az új verziószámot az erőforrás címének végére, például `/local/nyilaszaro-card.js?v=0.3.3`. Így a böngésző biztosan az új fájlt tölti be.
 <!-- ha-marketplace:exclude-end -->
 
 ## Beállítás
 
-A kártya beállítás nélkül is működik. Minden beállítás elérhető a vizuális szerkesztőben is.
+A kártya beállítás nélkül is működik. Minden beállítás elérhető a vizuális szerkesztőben.
 
 <img src="images/editor.png" alt="A kártya vizuális szerkesztője" width="640">
 
-Vagy YAML-ban:
+Vagy YAML-ban, például:
 
 ```yaml
 type: custom:nyilaszaro-card
+show_title: false
+last_changed_align: left
+exclude:
+  - binary_sensor.huto_ajto
 ```
 
 | Kulcs | Alapérték | Leírás |
 |---|---|---|
 | `title` | Ablakok és ajtók | A kártya címe |
 | `show_title` | `true` | A cím megjelenítése |
-| `show_summary` | `true` | Az összesítés („4 nyitva”) megjelenítése |
+| `show_summary` | `true` | Az összesítés megjelenítése, például „4 nyitva” |
 | `language` | `hu` | A kártya nyelve: `hu` (magyar) vagy `en` (angol) |
-| `sort` | `state` | Sorrend: `state` (nyitottak elöl, azon belül betűrendben) vagy `name` (betűrendben) |
-| `show_last_changed` | `true` | Az utolsó változás időpontja az állapot alatt |
+| `sort` | `state` | Sorrend: `state` (nyitottak elöl) vagy `name` (betűrend) |
+| `show_last_changed` | `true` | Az utolsó változás időpontjának megjelenítése |
+| `last_changed_align` | `right` | Az időpont helye: `right` (jobbra, az állapot alatt) vagy `left` (balra, a név alatt) |
 | `show_area` | `false` | A helyiség megjelenítése a név alatt |
 | `device_classes` | mind | Megjelenített típusok: `window`, `door`, `garage_door`, `opening` |
 | `include` | – | További érzékelők, amelyeknek nincs beállítva a típusa |
@@ -77,6 +85,12 @@ type: custom:nyilaszaro-card
 | `entity_icons` | – | Érzékelők, amelyek az entitás saját ikonjával jelennek meg |
 
 A rejtett entitások és az érzékelőkből készített csoportok nem kerülnek a listába.
+
+## Fejléc és sorrend
+
+- **Összesítés:** ha van nyitott ablak vagy ajtó, a számuk látszik („4 nyitva”). Ha nincs, de valamelyik érzékelő nem elérhető, akkor azok száma („1 ismeretlen”). A „Minden zárva” csak akkor jelenik meg, ha tényleg minden érzékelő zárt állapotot jelez.
+- **Elrejtés:** a cím és az összesítés külön kapcsolható. Ha mindkettő ki van kapcsolva, a fejléc sem foglal helyet.
+- **Sorrend:** alapból elöl vannak a nyitottak (a döntöttek is), utánuk a nem elérhetők, végül a zártak, mindhárom csoport betűrendben.
 
 ## SBDW-103C: döntött vagy nyitott
 
@@ -93,6 +107,10 @@ Ha a sorban csak **Nyitva** látszik, a `handle_position` érték hiányzik, vag
 - A Home Assistant és a Zigbee2MQTT újraindítása nem írja felül: a kártya az elmúlt 10 nap előzményeiből keresi meg a valódi változást.
 - A **legutóbb dec. 20.** azt jelenti, hogy az előzményekben nincs változás, tehát az állapot legalább azóta tart.
 - Ha az érzékelő előzményeit nem rögzíted (recorder), a Home Assistant saját időpontja látszik, amely újraindításkor átállítódik.
+
+Az időpont igazítása választható: jobbra, az állapot alatt, vagy balra, a név alatt. Ha a helyiség is látszik, balra igazítva egy sorba kerül vele.
+
+![Az utolsó változás jobbra és balra igazítva](images/align.png)
 
 ## Nevek és ikonok
 
@@ -115,6 +133,8 @@ entity_icons:
 ## Betűméret
 
 A kártya a Home Assistant és az aktív téma betűbeállításait követi, a beépített kártyákkal egyező méretben. Ha témában átállítod például a `ha-font-size-scale` változót, a kártya szövege is vele változik.
+
+Keskeny helyen, például két hasábos nézetben, az állapot a név alá kerül.
 
 ## Színek
 
@@ -145,7 +165,20 @@ type: custom:nyilaszaro-card
 language: en
 ```
 
-Options: `title`, `show_title`, `show_summary`, `sort` (`state`: open first, or `name`), `show_last_changed`, `show_area`, `device_classes` (`window`, `door`, `garage_door`, `opening`), `include`, `exclude` and `entity_icons` (lists of entities; the last one shows the icon set for the entity in Home Assistant instead of the card's own).
+| Option | Default | Description |
+|---|---|---|
+| `title` | Windows and doors | Card title |
+| `show_title` | `true` | Show the title |
+| `show_summary` | `true` | Show the summary, for example "4 open" |
+| `language` | `hu` | `hu` (Hungarian) or `en` (English) |
+| `sort` | `state` | `state` (open first) or `name` (alphabetical) |
+| `show_last_changed` | `true` | Show when the sensor last changed |
+| `last_changed_align` | `right` | `right` (below the state) or `left` (below the name) |
+| `show_area` | `false` | Show the area below the name |
+| `device_classes` | all | `window`, `door`, `garage_door`, `opening` |
+| `include` | – | Additional sensors that have no type set |
+| `exclude` | – | Sensors to leave out |
+| `entity_icons` | – | Sensors shown with the icon set for the entity in Home Assistant |
 
 ## Változások
 

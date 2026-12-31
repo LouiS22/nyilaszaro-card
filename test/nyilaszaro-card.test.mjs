@@ -191,6 +191,7 @@ test("hibás beállítás érthető hibát ad", () => {
   assert.throws(() => normalizeConfig(undefined), /Hiányzó/);
   assert.throws(() => normalizeConfig({ sort: "x" }), /sort/);
   assert.throws(() => normalizeConfig({ language: "de" }), /language/);
+  assert.throws(() => normalizeConfig({ last_changed_align: "x" }), /last_changed_align/);
   assert.throws(() => normalizeConfig({ device_classes: ["motion"] }), /device_classes/);
   assert.throws(() => normalizeConfig({ include: {} }), /include/);
 });
