@@ -170,6 +170,23 @@ test("az időpont rövid, és a beállított időzónát követi", () => {
   assert.equal(text("2026-12-30T18:40:00Z", false, "en"), "today 19:40");
 });
 
+test("csak a kiválasztott érzékelők kapják az entitás ikonját", () => {
+  const hass = makeHass([], {
+    "binary_sensor.a": { device_class: "window", icon: "mdi:sofa" },
+    "binary_sensor.b": { device_class: "window", icon: "mdi:sofa" },
+    "binary_sensor.c": { device_class: "window", icon: "mdi:sofa" },
+    "binary_sensor.d": { device_class: "window" },
+  });
+  hass.entities["binary_sensor.b"].icon = "mdi:bed";
+  const icons = (config) => rowsOf(hass, config).map(({ icon }) => icon);
+  assert.deepEqual(icons(), ["", "", "", ""]);
+  const entity_icons = ["binary_sensor.b", "binary_sensor.c", "binary_sensor.d", "binary_sensor.x"];
+  assert.deepEqual(icons({ entity_icons }), ["", "mdi:bed", "mdi:sofa", "default"]);
+  const missing = rowsOf(hass, { include: ["binary_sensor.x"], entity_icons })[0];
+  assert.deepEqual([missing.status, missing.icon], ["missing", ""]);
+  assert.throws(() => normalizeConfig({ entity_icons: {} }), /entity_icons/);
+});
+
 test("hibás beállítás érthető hibát ad", () => {
   assert.throws(() => normalizeConfig(undefined), /Hiányzó/);
   assert.throws(() => normalizeConfig({ sort: "x" }), /sort/);

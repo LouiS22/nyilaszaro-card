@@ -72,6 +72,7 @@ type: custom:nyilaszaro-card
 | `device_classes` | mind | Megjelenített típusok: `window`, `door`, `garage_door`, `opening` |
 | `include` | – | További érzékelők, amelyeknek nincs beállítva a típusa |
 | `exclude` | – | Kihagyott érzékelők, például a hűtőajtó |
+| `entity_icons` | – | Érzékelők, amelyek az entitás saját ikonjával jelennek meg |
 
 A rejtett entitások és az érzékelőkből készített csoportok nem kerülnek a listába.
 
@@ -95,6 +96,19 @@ Ha a sorban csak **Nyitva** látszik, a `handle_position` érték hiányzik, vag
 
 - **Név:** a kártya az eszköz nevét mutatja. Ha mást szeretnél, nevezd át az eszközt a Home Assistantban.
 - **Ablak vagy ajtó:** a Zigbee2MQTT minden nyitásérzékelőt ajtónak jelöl, ezért a kártya a nevet is figyeli: a „Konyhaablak” ablakikont kap. Ha a névből nem derül ki, állítsd át az entitás beállításaiban a **Megjelenítés mint** mezőt ablakra.
+
+### Saját ikon
+
+Érzékelőnként eldöntheted, hogy a kártya ikonja vagy az entitáshoz a Home Assistantban rendelt ikon látszódjon. A szerkesztőben vedd fel az érzékelőt a **Saját ikonnal megjelenő érzékelők** közé, vagy YAML-ban:
+
+```yaml
+type: custom:nyilaszaro-card
+entity_icons:
+  - binary_sensor.bejarati_ajto
+```
+
+- Az ikont az entitás beállításaiban, az **Ikon** mezőben adhatod meg. Ha ott nincs megadva, a Home Assistant alapértelmezett ikonja látszik.
+- Az ikon színe továbbra is az állapotot mutatja. A saját ikon alakja döntött állásnál nem változik, ezt a szín és a szöveg jelzi.
 
 ## Színek
 
@@ -125,7 +139,7 @@ type: custom:nyilaszaro-card
 language: en
 ```
 
-Options: `title`, `sort` (`state`: open first, or `name`), `show_last_changed`, `show_area`, `device_classes` (`window`, `door`, `garage_door`, `opening`), `include` and `exclude` (lists of entities).
+Options: `title`, `sort` (`state`: open first, or `name`), `show_last_changed`, `show_area`, `device_classes` (`window`, `door`, `garage_door`, `opening`), `include`, `exclude` and `entity_icons` (lists of entities; the last one shows the icon set for the entity in Home Assistant instead of the card's own).
 
 ## Változások
 

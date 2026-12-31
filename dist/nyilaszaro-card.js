@@ -4,7 +4,7 @@
  *
  * License: MIT
  */
-export const VERSION = "0.2.0";
+export const VERSION = "0.3.0";
 
 const CARD_TYPE = "nyilaszaro-card";
 const DEFAULT_LANGUAGE = "hu";
@@ -43,6 +43,7 @@ const TEXTS = {
       device_classes: "Megjelenített érzékelőtípusok",
       include: "További érzékelők",
       exclude: "Kihagyott érzékelők",
+      entity_icons: "Saját ikonnal megjelenő érzékelők",
     },
     help: {
       title: "Üresen hagyva az alapértelmezett cím látszik.",
@@ -51,6 +52,8 @@ const TEXTS = {
       device_classes: "Ha egyik sincs bejelölve, mindegyik típus látszik.",
       include: "Olyan nyitásérzékelők, amelyeknek nincs beállítva a típusa.",
       exclude: "Ezek nem jelennek meg a listában, például a hűtőajtó.",
+      entity_icons:
+        "Ezeknél az entitás Home Assistantban beállított ikonja látszik, a többinél a kártyáé.",
     },
     options: {
       hu: "Magyar",
@@ -92,6 +95,7 @@ const TEXTS = {
       device_classes: "Sensor types to show",
       include: "Additional sensors",
       exclude: "Excluded sensors",
+      entity_icons: "Sensors shown with their own icon",
     },
     help: {
       title: "Leave empty for the default title.",
@@ -100,6 +104,8 @@ const TEXTS = {
       device_classes: "If none is ticked, all types are shown.",
       include: "Contact sensors that have no type set.",
       exclude: "These are left out of the list, for example a fridge door.",
+      entity_icons:
+        "These use the icon set for the entity in Home Assistant, the others use the card's icon.",
     },
     options: {
       hu: "Magyar",
@@ -131,6 +137,7 @@ const DEFAULTS = {
   device_classes: DEVICE_CLASSES,
   include: [],
   exclude: [],
+  entity_icons: [],
 };
 
 export function normalizeConfig(config) {
@@ -147,7 +154,7 @@ export function normalizeConfig(config) {
   };
   check("language", result.language, Object.keys(TEXTS));
   check("sort", result.sort, SORTS);
-  for (const name of ["device_classes", "include", "exclude"]) {
+  for (const name of ["device_classes", "include", "exclude", "entity_icons"]) {
     if (typeof result[name] === "string") result[name] = [result[name]];
     if (!Array.isArray(result[name])) throw new Error(texts.err_list(name));
   }
@@ -236,7 +243,7 @@ const isContact = (hass, entityId, deviceClasses) => {
   );
 };
 
-/** A kártya sorai: { entity, tilt, name, area, kind, status } */
+/** A kártya sorai: { entity, tilt, name, area, kind, icon, status } */
 export function collectRows(hass, config) {
   const tiltEntities = findTiltEntities(hass);
   const ids = new Set(
@@ -270,6 +277,11 @@ export function collectRows(hass, config) {
       name,
       area: (config.show_area && hass.areas?.[areaId]?.name) || "",
       kind: kindOf(stateObj?.attributes.device_class, name),
+      // Az entitás ikonja, vagy "default", ha nincs egyedi: ilyenkor a Home Assistant választ
+      icon:
+        stateObj && config.entity_icons.includes(id)
+          ? entry?.icon || stateObj.attributes.icon || "default"
+          : "",
       status: statusOf(stateObj, hass.states[tilt]?.state),
     };
   });
@@ -458,6 +470,7 @@ const STYLE = `
   .closed .icon { --tone: var(--success-color, #43a047); }
   .tilted .icon { --tone: var(--warning-color, #ffa600); }
   .open .icon, .fully_open .icon { --tone: var(--error-color, #db4437); }
+  ha-state-icon { position: relative; --mdc-icon-size: 24px; }
   svg {
     position: relative;
     width: 24px;
@@ -509,6 +522,7 @@ function formSchema(texts) {
     },
     { name: "include", selector: contacts },
     { name: "exclude", selector: contacts },
+    { name: "entity_icons", selector: contacts },
   ];
 }
 
@@ -688,7 +702,7 @@ class NyilaszaroCard extends HTMLElement {
     const root = document.createElement("li");
     root.innerHTML = `
       <button type="button">
-        <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"></svg></span>
+        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"></svg></span>
         <span class="text"><span class="name"></span><span class="area"></span></span>
         <span class="state"><span class="status"></span><span class="changed"></span></span>
       </button>`;
@@ -697,6 +711,7 @@ class NyilaszaroCard extends HTMLElement {
     return {
       root,
       button: find("button"),
+      icon: find(".icon"),
       svg: find("svg"),
       name: find(".name"),
       area: find(".area"),
@@ -705,10 +720,19 @@ class NyilaszaroCard extends HTMLElement {
     };
   }
 
-  _fill(item, { name, area, kind, status, changed }) {
+  _fill(item, { entity, name, area, kind, icon, status, changed }) {
     item.root.className = status;
     item.button.disabled = status === "missing";
-    drawIcon(item.svg, kind, status);
+    if (icon) {
+      // A Home Assistant saját ikoneleme, így minden ikonkészlettel működik
+      item.entityIcon ??= document.createElement("ha-state-icon");
+      item.entityIcon.hass = this._hass;
+      item.entityIcon.stateObj = this._hass.states[entity];
+      item.icon.replaceChildren(item.entityIcon);
+    } else {
+      drawIcon(item.svg, kind, status);
+      item.icon.replaceChildren(item.svg);
+    }
     item.name.textContent = name;
     item.area.textContent = area;
     item.area.hidden = !area;

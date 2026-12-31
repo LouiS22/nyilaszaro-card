@@ -1,5 +1,15 @@
 # Kiadási jegyzék
 
+## 0.3.0 – 2026-12-31
+
+### Új
+
+- Érzékelőnként beállítható, hogy a kártya ikonja helyett az entitás saját, Home Assistantban hozzárendelt ikonja látszódjon (**Saját ikonnal megjelenő érzékelők**, `entity_icons`).
+
+### In English
+
+- Choose per sensor whether to show the icon set for the entity in Home Assistant instead of the card's own icon (`entity_icons`).
+
 ## 0.2.0 – 2026-12-30
 
 ### Új
