@@ -166,7 +166,7 @@ test("az időpont rövid, és a beállított időzónát követi", () => {
   assert.equal(text("2026-12-29T22:55:00Z"), "tegnap 23:55");
   assert.equal(text("2026-12-28T18:40:00Z"), "dec. 28. 19:40");
   assert.equal(text("2025-12-28T18:40:00Z"), "2025. dec. 28. 19:40");
-  assert.equal(text("2026-12-20T18:40:00Z", true), "legkésőbb dec. 20.");
+  assert.equal(text("2026-12-20T18:40:00Z", true), "legutóbb dec. 20.");
   assert.equal(text("2026-12-30T18:40:00Z", false, "en"), "today 19:40");
 });
 

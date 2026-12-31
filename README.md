@@ -64,7 +64,9 @@ type: custom:nyilaszaro-card
 
 | Kulcs | Alapérték | Leírás |
 |---|---|---|
-| `title` | Ablakok és ajtók | A kártya címe; `title: ""` esetén nincs cím |
+| `title` | Ablakok és ajtók | A kártya címe |
+| `show_title` | `true` | A cím megjelenítése |
+| `show_summary` | `true` | Az összesítés („4 nyitva”) megjelenítése |
 | `language` | `hu` | A kártya nyelve: `hu` (magyar) vagy `en` (angol) |
 | `sort` | `state` | Sorrend: `state` (nyitottak elöl, azon belül betűrendben) vagy `name` (betűrendben) |
 | `show_last_changed` | `true` | Az utolsó változás időpontja az állapot alatt |
@@ -89,7 +91,7 @@ Ha a sorban csak **Nyitva** látszik, a `handle_position` érték hiányzik, vag
 
 - Az időpont azt mutatja, mikor nyitották vagy zárták utoljára az ablakot vagy ajtót. Az SBDW-103C-nél a döntött és a nyitott állás közötti váltás is változásnak számít.
 - A Home Assistant és a Zigbee2MQTT újraindítása nem írja felül: a kártya az elmúlt 10 nap előzményeiből keresi meg a valódi változást.
-- A **legkésőbb dec. 20.** azt jelenti, hogy az előzményekben nincs változás, tehát az állapot legalább azóta tart.
+- A **legutóbb dec. 20.** azt jelenti, hogy az előzményekben nincs változás, tehát az állapot legalább azóta tart.
 - Ha az érzékelő előzményeit nem rögzíted (recorder), a Home Assistant saját időpontja látszik, amely újraindításkor átállítódik.
 
 ## Nevek és ikonok
@@ -143,7 +145,7 @@ type: custom:nyilaszaro-card
 language: en
 ```
 
-Options: `title`, `sort` (`state`: open first, or `name`), `show_last_changed`, `show_area`, `device_classes` (`window`, `door`, `garage_door`, `opening`), `include`, `exclude` and `entity_icons` (lists of entities; the last one shows the icon set for the entity in Home Assistant instead of the card's own).
+Options: `title`, `show_title`, `show_summary`, `sort` (`state`: open first, or `name`), `show_last_changed`, `show_area`, `device_classes` (`window`, `door`, `garage_door`, `opening`), `include`, `exclude` and `entity_icons` (lists of entities; the last one shows the icon set for the entity in Home Assistant instead of the card's own).
 
 ## Változások
 

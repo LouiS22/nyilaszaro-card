@@ -4,7 +4,7 @@
  *
  * License: MIT
  */
-export const VERSION = "0.3.1";
+export const VERSION = "0.3.2";
 
 const CARD_TYPE = "nyilaszaro-card";
 const DEFAULT_LANGUAGE = "hu";
@@ -30,7 +30,7 @@ const TEXTS = {
       open ? `${open} nyitva` : uncertain ? `${uncertain} ismeretlen` : "Minden zárva",
     today: "ma",
     yesterday: "tegnap",
-    at_latest: (time) => `legkésőbb ${time}`,
+    at_latest: (time) => `legutóbb ${time}`,
     err_config: "Hiányzó kártyabeállítás",
     err_option: (name, allowed) => `Hibás érték: ${name} (lehetséges: ${allowed})`,
     err_list: (name) => `Hibás érték: ${name} (listát kell megadni)`,
@@ -38,6 +38,8 @@ const TEXTS = {
       title: "Cím",
       language: "Nyelv",
       sort: "Sorrend",
+      show_title: "Cím megjelenítése",
+      show_summary: "Összesítés megjelenítése",
       show_last_changed: "Utolsó változás megjelenítése",
       show_area: "Helyiség megjelenítése",
       device_classes: "Megjelenített érzékelőtípusok",
@@ -90,6 +92,8 @@ const TEXTS = {
       title: "Title",
       language: "Language",
       sort: "Order",
+      show_title: "Show title",
+      show_summary: "Show summary",
       show_last_changed: "Show last change",
       show_area: "Show area",
       device_classes: "Sensor types to show",
@@ -132,6 +136,8 @@ const SORTS = ["state", "name"];
 const DEFAULTS = {
   language: DEFAULT_LANGUAGE,
   sort: "state",
+  show_title: true,
+  show_summary: true,
   show_last_changed: true,
   show_area: false,
   device_classes: DEVICE_CLASSES,
@@ -520,6 +526,8 @@ function formSchema(texts) {
   const contacts = { entity: { multiple: true, filter: { domain: "binary_sensor" } } };
   return [
     { name: "title", selector: { text: {} } },
+    { name: "show_title", default: DEFAULTS.show_title, selector: { boolean: {} } },
+    { name: "show_summary", default: DEFAULTS.show_summary, selector: { boolean: {} } },
     {
       type: "grid",
       name: "",
@@ -617,11 +625,12 @@ class NyilaszaroCard extends HTMLElement {
     const texts = textsFor(config.language);
     this._card.lang = config.language;
     this._title.textContent = config.title ?? texts.title;
-    this._title.hidden = !this._title.textContent;
+    this._title.hidden = !config.show_title || !this._title.textContent;
     const open = rows.filter(({ status }) => OPEN.has(status)).length;
     const closed = rows.filter(({ status }) => status === "closed").length;
     this._summary.textContent = texts.summary(open, rows.length - open - closed);
-    this._summary.hidden = !rows.length;
+    this._summary.hidden = !config.show_summary || !rows.length;
+    this._header.hidden = this._title.hidden && this._summary.hidden;
     this._empty.textContent = texts.empty;
     this._empty.hidden = rows.length > 0;
 
@@ -706,13 +715,13 @@ class NyilaszaroCard extends HTMLElement {
     const style = element("style");
     style.textContent = STYLE;
     this._card = element("ha-card");
-    const header = element("div", "header");
+    this._header = element("div", "header");
     this._title = element("h2", "title");
     this._summary = element("span", "summary");
-    header.append(this._title, this._summary);
+    this._header.append(this._title, this._summary);
     this._list = element("ul");
     this._empty = element("p", "empty");
-    this._card.append(header, this._list, this._empty);
+    this._card.append(this._header, this._list, this._empty);
     this.shadowRoot.replaceChildren(style, this._card);
   }
 

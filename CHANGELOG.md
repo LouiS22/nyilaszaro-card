@@ -1,5 +1,19 @@
 # Kiadási jegyzék
 
+## 0.3.2 – 2026-12-31
+
+### Új
+
+- A fejlécben a cím és az összesítés külön-külön elrejthető (`show_title`, `show_summary`).
+
+### Változott
+
+- Ha az előzményekben nincs változás, az időpont előtt a „legkésőbb” helyett „legutóbb” áll.
+
+### In English
+
+- The title and the summary in the header can be hidden separately (`show_title`, `show_summary`). The Hungarian wording for changes older than the history was updated.
+
 ## 0.3.1 – 2026-12-31
 
 ### Javítva
