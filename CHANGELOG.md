@@ -1,5 +1,15 @@
 # Kiadási jegyzék
 
+## 0.3.4 – 2026-12-31
+
+### Javítva
+
+- A dokumentáció beállítástáblázataiban a szerkesztő feliratai is szerepelnek, és az utolsó változás igazítása külön részt kapott. A kártya működése nem változott.
+
+### In English
+
+- The settings tables in the documentation now include the editor labels, and the alignment of the last change has its own section. The card itself is unchanged.
+
 ## 0.3.3 – 2026-12-31
 
 ### Új

@@ -4,7 +4,7 @@
  *
  * License: MIT
  */
-export const VERSION = "0.3.3";
+export const VERSION = "0.3.4";
 
 const CARD_TYPE = "nyilaszaro-card";
 const DEFAULT_LANGUAGE = "hu";

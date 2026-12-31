@@ -50,7 +50,7 @@ Vagy kézzel:
 
 Másold a `dist/nyilaszaro-card.js` fájlt a `/config/www/` mappába, és vedd fel erőforrásként: `/local/nyilaszaro-card.js`, JavaScript-modul.
 
-Frissítéskor cseréld le a fájlt, és írd az új verziószámot az erőforrás címének végére, például `/local/nyilaszaro-card.js?v=0.3.3`. Így a böngésző biztosan az új fájlt tölti be.
+Frissítéskor cseréld le a fájlt, és írd az új verziószámot az erőforrás címének végére, például `/local/nyilaszaro-card.js?v=0.3.4`. Így a böngésző biztosan az új fájlt tölti be.
 <!-- ha-marketplace:exclude-end -->
 
 ## Beállítás
@@ -69,20 +69,20 @@ exclude:
   - binary_sensor.huto_ajto
 ```
 
-| Kulcs | Alapérték | Leírás |
-|---|---|---|
-| `title` | Ablakok és ajtók | A kártya címe |
-| `show_title` | `true` | A cím megjelenítése |
-| `show_summary` | `true` | Az összesítés megjelenítése, például „4 nyitva” |
-| `language` | `hu` | A kártya nyelve: `hu` (magyar) vagy `en` (angol) |
-| `sort` | `state` | Sorrend: `state` (nyitottak elöl) vagy `name` (betűrend) |
-| `show_last_changed` | `true` | Az utolsó változás időpontjának megjelenítése |
-| `last_changed_align` | `right` | Az időpont helye: `right` (jobbra, az állapot alatt) vagy `left` (balra, a név alatt) |
-| `show_area` | `false` | A helyiség megjelenítése a név alatt |
-| `device_classes` | mind | Megjelenített típusok: `window`, `door`, `garage_door`, `opening` |
-| `include` | – | További érzékelők, amelyeknek nincs beállítva a típusa |
-| `exclude` | – | Kihagyott érzékelők, például a hűtőajtó |
-| `entity_icons` | – | Érzékelők, amelyek az entitás saját ikonjával jelennek meg |
+| A szerkesztőben | YAML-kulcs | Alapérték | Leírás |
+|---|---|---|---|
+| Cím | `title` | Ablakok és ajtók | A kártya címe |
+| Cím megjelenítése | `show_title` | `true` | A cím megjelenítése |
+| Összesítés megjelenítése | `show_summary` | `true` | Az összesítés megjelenítése, például „4 nyitva” |
+| Nyelv | `language` | `hu` | A kártya nyelve: `hu` (magyar) vagy `en` (angol) |
+| Sorrend | `sort` | `state` | Sorrend: `state` (nyitottak elöl) vagy `name` (betűrend) |
+| Utolsó változás megjelenítése | `show_last_changed` | `true` | Az utolsó változás időpontjának megjelenítése |
+| Utolsó változás igazítása | `last_changed_align` | `right` | Az időpont helye: `right` (jobbra, az állapot alatt) vagy `left` (balra, a név alatt) |
+| Helyiség megjelenítése | `show_area` | `false` | A helyiség megjelenítése a név alatt |
+| Megjelenített érzékelőtípusok | `device_classes` | mind | Megjelenített típusok: `window`, `door`, `garage_door`, `opening` |
+| További érzékelők | `include` | – | További érzékelők, amelyeknek nincs beállítva a típusa |
+| Kihagyott érzékelők | `exclude` | – | Kihagyott érzékelők, például a hűtőajtó |
+| Saját ikonnal megjelenő érzékelők | `entity_icons` | – | Érzékelők, amelyek az entitás saját ikonjával jelennek meg |
 
 A rejtett entitások és az érzékelőkből készített csoportok nem kerülnek a listába.
 
@@ -108,7 +108,12 @@ Ha a sorban csak **Nyitva** látszik, a `handle_position` érték hiányzik, vag
 - A **legutóbb dec. 20.** azt jelenti, hogy az előzményekben nincs változás, tehát az állapot legalább azóta tart.
 - Ha az érzékelő előzményeit nem rögzíted (recorder), a Home Assistant saját időpontja látszik, amely újraindításkor átállítódik.
 
-Az időpont igazítása választható: jobbra, az állapot alatt, vagy balra, a név alatt. Ha a helyiség is látszik, balra igazítva egy sorba kerül vele.
+### Az utolsó változás igazítása
+
+A szerkesztőben az **Utolsó változás igazítása** mezőben választhatsz:
+
+- **Jobbra, az állapot alatt** (`last_changed_align: right`): ez az alapértelmezett.
+- **Balra, a név alatt** (`last_changed_align: left`): az állapot marad a jobb oldalon. Ha a helyiség is látszik, az időpont egy sorba kerül vele.
 
 ![Az utolsó változás jobbra és balra igazítva](images/align.png)
 
@@ -165,20 +170,20 @@ type: custom:nyilaszaro-card
 language: en
 ```
 
-| Option | Default | Description |
-|---|---|---|
-| `title` | Windows and doors | Card title |
-| `show_title` | `true` | Show the title |
-| `show_summary` | `true` | Show the summary, for example "4 open" |
-| `language` | `hu` | `hu` (Hungarian) or `en` (English) |
-| `sort` | `state` | `state` (open first) or `name` (alphabetical) |
-| `show_last_changed` | `true` | Show when the sensor last changed |
-| `last_changed_align` | `right` | `right` (below the state) or `left` (below the name) |
-| `show_area` | `false` | Show the area below the name |
-| `device_classes` | all | `window`, `door`, `garage_door`, `opening` |
-| `include` | – | Additional sensors that have no type set |
-| `exclude` | – | Sensors to leave out |
-| `entity_icons` | – | Sensors shown with the icon set for the entity in Home Assistant |
+| In the editor | YAML key | Default | Description |
+|---|---|---|---|
+| Title | `title` | Windows and doors | Card title |
+| Show title | `show_title` | `true` | Show the title |
+| Show summary | `show_summary` | `true` | Show the summary, for example "4 open" |
+| Language | `language` | `hu` | `hu` (Hungarian) or `en` (English) |
+| Order | `sort` | `state` | `state` (open first) or `name` (alphabetical) |
+| Show last change | `show_last_changed` | `true` | Show when the sensor last changed |
+| Last change alignment | `last_changed_align` | `right` | `right` (below the state) or `left` (below the name) |
+| Show area | `show_area` | `false` | Show the area below the name |
+| Sensor types to show | `device_classes` | all | `window`, `door`, `garage_door`, `opening` |
+| Additional sensors | `include` | – | Additional sensors that have no type set |
+| Excluded sensors | `exclude` | – | Sensors to leave out |
+| Sensors shown with their own icon | `entity_icons` | – | Sensors shown with the icon set for the entity in Home Assistant |
 
 ## Változások
 

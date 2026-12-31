@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 // A kártya böngészőben fut; a logikához ennyi helyettesítő elég.
@@ -203,6 +204,23 @@ test("a szerkesztő feliratai követik a kiválasztott nyelvet", () => {
   editor.assertConfig({ language: "en" });
   assert.equal(editor.computeLabel({ name: "sort" }), "Order");
   assert.notEqual(editor.schema, before);
+});
+
+test("a README minden beállítást leír magyarul és angolul", async () => {
+  const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
+  const parts = readme.split("## English");
+  ["hu", "en"].forEach((language, index) => {
+    const editor = Card.getConfigForm();
+    editor.assertConfig({ language });
+    const fields = editor.schema.flatMap((field) => field.schema ?? [field]);
+    for (const field of fields) {
+      const row = `| ${editor.computeLabel(field)} | \`${field.name}\` |`;
+      assert.ok(parts[index].includes(row), `${language}: ${row}`);
+      for (const { value } of field.selector.select?.options ?? []) {
+        assert.ok(parts[index].includes(`\`${value}\``), `${language}: ${value}`);
+      }
+    }
+  });
 });
 
 test("a kártyaválasztó csak nyitásérzékelőhöz ajánlja", () => {
