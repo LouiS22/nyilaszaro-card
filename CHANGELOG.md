@@ -1,5 +1,16 @@
 # Kiadási jegyzék
 
+## 0.3.1 – 2026-12-31
+
+### Javítva
+
+- A betűméret, a betűvastagság és a sorköz a Home Assistant és az aktív téma beállításait követi, így a kártya szövege ugyanakkora, mint a beépített kártyáké. Korábban kisebb volt.
+- Keskeny helyen az állapot a név alá kerül, így a nevek nem törnek szét.
+
+### In English
+
+- Font size, weight and line height now follow Home Assistant and the active theme, so the text matches the built-in cards. It used to be smaller. In narrow spaces the state moves below the name.
+
 ## 0.3.0 – 2026-12-31
 
 ### Új

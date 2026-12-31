@@ -4,7 +4,7 @@
  *
  * License: MIT
  */
-export const VERSION = "0.3.0";
+export const VERSION = "0.3.1";
 
 const CARD_TYPE = "nyilaszaro-card";
 const DEFAULT_LANGUAGE = "hu";
@@ -410,21 +410,29 @@ const STYLE = `
   [hidden] { display: none !important; }
   .header {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 12px;
+    gap: 0 12px;
     padding: 4px 16px 8px;
   }
   .title {
     margin: 0;
     color: var(--ha-card-header-color, var(--primary-text-color));
-    font-size: 1.25rem;
-    font-weight: 500;
-    line-height: 1.4;
+    font-family: var(--ha-card-header-font-family, inherit);
+    font-size: var(--ha-card-header-font-size, var(--ha-font-size-2xl, 24px));
+    font-weight: var(--ha-font-weight-normal, 400);
+    line-height: var(--ha-line-height-condensed, 1.2);
     overflow-wrap: anywhere;
   }
-  .summary { flex: none; color: var(--secondary-text-color); font-size: 0.875rem; }
-  ul { list-style: none; margin: 0; padding: 0; }
+  .summary { flex: none; color: var(--secondary-text-color); font-size: var(--ha-font-size-m, 14px); }
+  ul {
+    container-type: inline-size;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: var(--ha-font-size-m, 14px);
+  }
   button {
     display: flex;
     align-items: center;
@@ -437,8 +445,8 @@ const STYLE = `
     background: none;
     color: var(--primary-text-color);
     font: inherit;
-    font-size: 0.875rem;
-    line-height: 1.4;
+    font-size: var(--ha-font-size-m, 14px);
+    line-height: var(--ha-line-height-normal, 1.6);
     text-align: start;
     cursor: pointer;
   }
@@ -481,15 +489,25 @@ const STYLE = `
     stroke-linecap: round;
     stroke-linejoin: round;
   }
+  .body { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; }
   .text { flex: 1; min-width: 0; }
-  .name { display: block; font-weight: 500; overflow-wrap: anywhere; }
-  .area { display: block; color: var(--secondary-text-color); font-size: 0.75rem; }
+  .name { display: block; font-weight: var(--ha-font-weight-medium, 500); overflow-wrap: anywhere; }
+  .area { display: block; color: var(--secondary-text-color); }
+  .area, .changed {
+    font-size: var(--ha-font-size-s, 12px);
+    font-weight: var(--ha-font-weight-normal, 400);
+    line-height: var(--ha-line-height-condensed, 1.2);
+  }
   .state { flex: none; max-width: 50%; text-align: end; color: var(--secondary-text-color); }
   .status, .changed { display: block; }
-  .changed { font-size: 0.75rem; }
   .open .status, .tilted .status, .fully_open .status {
     color: var(--primary-text-color);
-    font-weight: 500;
+    font-weight: var(--ha-font-weight-medium, 500);
+  }
+  /* Keskeny helyen az állapot a név alá kerül; az em miatt a határ a betűmérettel együtt nő */
+  @container (max-width: 22em) {
+    .body { flex-direction: column; align-items: stretch; gap: 0; }
+    .state { max-width: none; text-align: start; }
   }
   .empty { margin: 0; padding: 8px 16px; color: var(--secondary-text-color); }
 `;
@@ -703,8 +721,10 @@ class NyilaszaroCard extends HTMLElement {
     root.innerHTML = `
       <button type="button">
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"></svg></span>
-        <span class="text"><span class="name"></span><span class="area"></span></span>
-        <span class="state"><span class="status"></span><span class="changed"></span></span>
+        <span class="body">
+          <span class="text"><span class="name"></span><span class="area"></span></span>
+          <span class="state"><span class="status"></span><span class="changed"></span></span>
+        </span>
       </button>`;
     const find = (selector) => root.querySelector(selector);
     find("button").addEventListener("click", () => this._showMoreInfo(entity));

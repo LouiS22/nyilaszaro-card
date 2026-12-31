@@ -110,6 +110,10 @@ entity_icons:
 - Az ikont az entitás beállításaiban, az **Ikon** mezőben adhatod meg. Ha ott nincs megadva, a Home Assistant alapértelmezett ikonja látszik.
 - Az ikon színe továbbra is az állapotot mutatja. A saját ikon alakja döntött állásnál nem változik, ezt a szín és a szöveg jelzi.
 
+## Betűméret
+
+A kártya a Home Assistant és az aktív téma betűbeállításait követi, a beépített kártyákkal egyező méretben. Ha témában átállítod például a `ha-font-size-scale` változót, a kártya szövege is vele változik.
+
 ## Színek
 
 | Témaváltozó | Mit színez |
